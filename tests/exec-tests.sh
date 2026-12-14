@@ -55,8 +55,9 @@ ${ADDITIONAL_PRE_INSTALL_STEPS:-}
 
 # Add sources
 COPY --chown=$OS_USER:$OS_USER githooks "\$GH_TEST_REPO/githooks"
-ADD .githooks/README.md "\$GH_TEST_REPO/.githooks/README.md"
-ADD examples "\$GH_TEST_REPO/examples"
+RUN mkdir -p "\$GH_TEST_REPO/.githooks"
+COPY --chown=$OS_USER:$OS_USER .githooks/README.md "\$GH_TEST_REPO/.githooks/README.md"
+COPY --chown=$OS_USER:$OS_USER examples "\$GH_TEST_REPO/examples"
 
 # Setup Githooks
 ADD tests/setup-githooks.sh "\$GH_TESTS/"

@@ -55,9 +55,6 @@ func (c *Context) IsGitDir() bool {
 // GetMainWorktree returns the main worktree
 // based on the current context's working directory.
 func (c *Context) GetMainWorktree() (string, error) {
-	// This feature is kind of buggy in earlier version of git < 2.28.0
-	// it returns a git directory instead of the work tree
-	// We strip "/.git" from the output.
 	trees, err := c.Get("worktree", "list", "--porcelain")
 	if err != nil {
 		return "", err
@@ -68,10 +65,20 @@ func (c *Context) GetMainWorktree() (string, error) {
 		return "", cm.ErrorF("Could not get main worktree in '%s'", c.GetCwd())
 	}
 
-	tree := strings.TrimSuffix(
-		strings.TrimSpace(
-			strings.TrimPrefix(list[0], "worktree")),
-		"/.git")
+	tree := strings.TrimSpace(strings.TrimPrefix(list[0], "worktree"))
+
+	// Git can list a submodule's Git directory instead of its worktree.
+	// Resolve core.worktree from that location so a linked checkout still
+	// refers to the same main worktree.
+	if tree != "" && c.GetConfig("core.worktree", LocalScope) != "" {
+		if root, err := c.Get("-C", tree, "rev-parse", "--show-toplevel"); err == nil &&
+			root != "" {
+			return filepath.ToSlash(root), nil
+		}
+	}
+
+	// Older Git can list the main repository's .git directory.
+	tree = strings.TrimSuffix(tree, "/.git")
 
 	if strs.IsEmpty(tree) {
 		return "", cm.ErrorF("Could not get main worktree in '%s'", c.GetCwd())
