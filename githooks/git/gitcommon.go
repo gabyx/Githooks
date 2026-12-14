@@ -71,7 +71,8 @@ func (c *Context) GetMainWorktree() (string, error) {
 	// Resolve core.worktree from that location so a linked checkout still
 	// refers to the same main worktree.
 	if tree != "" && c.GetConfig("core.worktree", LocalScope) != "" {
-		if root, err := c.Get("-C", tree, "rev-parse", "--show-toplevel"); err == nil && root != "" {
+		if root, err := c.Get("-C", tree, "rev-parse", "--show-toplevel"); err == nil &&
+			root != "" {
 			return filepath.ToSlash(root), nil
 		}
 	}

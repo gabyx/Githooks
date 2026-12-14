@@ -34,7 +34,16 @@ func TestGetMainWorktree(t *testing.T) {
 	noHooks := t.TempDir()
 	git := func(dir string, args ...string) {
 		t.Helper()
-		config := []string{"-c", "core.hooksPath=" + noHooks, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false"}
+		config := []string{
+			"-c",
+			"core.hooksPath=" + noHooks,
+			"-c",
+			"user.name=Test",
+			"-c",
+			"user.email=test@example.invalid",
+			"-c",
+			"commit.gpgsign=false",
+		}
 		cmd := exec.CommandContext(t.Context(), "git", append(config, args...)...)
 		cmd.Dir = dir
 		out, err := cmd.CombinedOutput()
